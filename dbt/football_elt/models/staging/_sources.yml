@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: raw
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    schema: "{{ env_var('BQ_RAW_DATASET') }}"
+    tables:
+      - name: raw_results
+      - name: raw_goalscorers
+      - name: raw_shootouts

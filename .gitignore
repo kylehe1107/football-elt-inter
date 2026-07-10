@@ -1,0 +1,33 @@
+# --- secrets: never commit these ---
+*.json
+!dbt/**/selectors.json
+secrets/
+.env
+.streamlit/secrets.toml
+
+# --- raw data (redistributed from Kaggle, don't check in) ---
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# --- python ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# --- dbt ---
+dbt/**/target/
+dbt/**/dbt_packages/
+dbt/**/logs/
+dbt/**/.user.yml
+
+# --- spark ---
+spark-warehouse/
+metastore_db/
+derby.log
+
+# --- os ---
+.DS_Store

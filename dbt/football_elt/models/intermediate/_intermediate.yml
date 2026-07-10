@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: int_team_matches
+    description: >
+      One row per team per match (unpivoted from stg_results), grain =
+      match_id + team. Powers every team-level rollup: rankings, home
+      advantage, head-to-head. Each match_id appears exactly twice.
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: team
+        tests:
+          - not_null
+      - name: opponent
+        tests:
+          - not_null
+      - name: result
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['win', 'loss', 'draw']

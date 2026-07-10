@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: stg_results
+    description: One row per international match, lightly renamed/typed from raw_results.
+    columns:
+      - name: match_id
+        description: Deterministic hash of the full source row (surrogate key — the natural key of date+home_team+away_team is not unique in the source data).
+        tests:
+          - not_null
+          - unique
+      - name: match_date
+        tests:
+          - not_null
+      - name: home_team
+        tests:
+          - not_null
+      - name: away_team
+        tests:
+          - not_null
+
+  - name: stg_goalscorers
+    description: One row per goal scored, linked back to stg_results via match_id.
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+
+  - name: stg_shootouts
+    description: One row per penalty-shootout match, linked back to stg_results via match_id.
+    columns:
+      - name: match_id
+        tests:
+          - not_null

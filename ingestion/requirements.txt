@@ -1,0 +1,7 @@
+pyspark>=3.5.1
+pandas
+pyarrow
+google-cloud-bigquery
+google-cloud-bigquery-storage
+db-dtypes
+python-dotenv

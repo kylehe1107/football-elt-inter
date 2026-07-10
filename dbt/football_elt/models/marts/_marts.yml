@@ -1,0 +1,97 @@
+version: 2
+
+models:
+  - name: dim_team
+    description: One row per national team.
+    columns:
+      - name: team_name
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_tournament
+    description: One row per distinct tournament name, bucketed into a coarser category.
+    columns:
+      - name: tournament_name
+        tests:
+          - not_null
+          - unique
+      - name: tournament_category
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['World Cup', 'World Cup Qualifier', 'Friendly', 'Other Qualifier', 'Cup / Championship']
+
+  - name: dim_venue
+    description: One row per distinct (city, country) combination matches were played in.
+    columns:
+      - name: venue_key
+        tests:
+          - not_null
+          - unique
+
+  - name: fact_match_results
+    description: One row per match. Grain = match_id.
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+          - unique
+      - name: home_team
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_name
+      - name: away_team
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_name
+      - name: result_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['home_win', 'away_win', 'draw']
+
+  - name: fact_team_match
+    description: One row per team per match (mart version of int_team_matches). Grain = match_id + team.
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: team
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_name
+      - name: result
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['win', 'loss', 'draw']
+
+  - name: fact_shootouts
+    description: One row per team per penalty shootout. Grain = match_id + team.
+    columns:
+      - name: match_id
+        tests:
+          - not_null
+      - name: team
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_name
+      - name: is_winner
+        tests:
+          - not_null

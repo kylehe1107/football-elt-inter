@@ -14,8 +14,20 @@ def get_client():
 
 @st.cache_data(ttl=3600)
 def run_query(sql: str, params: tuple = ()):
+    """params is a tuple of (name, bq_type, value) plain tuples — kept as
+    plain hashable values (not bigquery.ScalarQueryParameter objects) so
+    Streamlit's cache can hash them; different params must produce
+    different cache keys or every parameterized query would collide.
+    Pass a tuple for `value` (not a list) to get an ArrayQueryParameter,
+    e.g. for `where x in unnest(@param)` filters."""
     client = get_client()
-    job_config = bigquery.QueryJobConfig(query_parameters=list(params)) if params else None
+    query_params = [
+        bigquery.ArrayQueryParameter(name, bq_type, list(value))
+        if isinstance(value, tuple)
+        else bigquery.ScalarQueryParameter(name, bq_type, value)
+        for name, bq_type, value in params
+    ]
+    job_config = bigquery.QueryJobConfig(query_parameters=query_params) if query_params else None
     # create_bqstorage_client=False: result sets here are at most ~100K rows,
     # so the plain REST API is plenty fast and avoids requiring the extra
     # bigquery.readSessions IAM role the Storage API needs.
